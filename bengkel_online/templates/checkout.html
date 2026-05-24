@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfirmasi Pembelian</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Bengkel dan Toko Online</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        <div class="row g-4">
+            <div class="col-md-5 order-md-2">
+                <div class="card p-4 shadow-sm border-0 rounded-3 bg-white">
+                    <h5 class="mb-3 text-dark fw-bold">Ringkasan Order</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex justify-content-between lh-sm px-0">
+                            <div>
+                                <h6 class="my-0 fw-bold">{{ produk.Nama_produk }}</h6>
+                                <small class="text-muted">Harga satuan</small>
+                            </div>
+                            <span class="text-muted">Rp {{ "{:,}".format(produk.Harga_produk) }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>Total (IDR)</span>
+                            <strong class="text-primary fs-5" id="totalDisplay">Rp {{ "{:,}".format(produk.Harga_produk) }}</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-7 order-md-1">
+                <div class="card p-4 shadow-sm border-0 rounded-3 bg-white">
+                    <h4 class="mb-4 text-dark fw-bold">Data Pengiriman & Pembayaran</h4>
+                    <form action="/beli/{{ produk.Id_Produk }}" method="POST">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Nama Lengkap Penerima</label>
+                                <input type="text" name="nama_pembeli" class="form-control" placeholder="Nama Atas Nama" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Nomor WhatsApp</label>
+                                <input type="tel" name="whatsapp" class="form-control" placeholder="Contoh: 0812345678" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Alamat Lengkap Rumah</label>
+                                <textarea name="alamat" class="form-control" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW, kecamatan" required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Jumlah Barang</label>
+                                <input type="number" id="jumlahInput" name="jumlah" class="form-control" min="1" max="{{ produk.Stok }}" value="1" required>
+                                <div class="form-text">Maksimal pembelian {{ produk.Stok }} pcs</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Metode Pembayaran</label>
+                                <select name="metode_pembayaran" class="form-select" required>
+                                    <option value="QRIS">QRIS (Otomatis Bayar)</option>
+                                    <option value="Transfer">Transfer Bank (Hubungi WA Penjual)</option>
+                                    <option value="COD">COD (Bayar di Tempat - Hubungi WA Penjual)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <hr class="my-4">
+                        <button class="w-100 btn btn-primary btn-lg fw-bold" type="submit">Konfirmasi Pembayaran</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const hargaSatuan = intval("{{ produk.Harga_produk }}");
+        const jumlahInput = document.getElementById('jumlahInput');
+        const totalDisplay = document.getElementById('totalDisplay');
+
+        function intval(val) {
+            return parseInt(val.replace(/[^0-9]/g, ''));
+        }
+
+        jumlahInput.addEventListener('input', function() {
+            let qty = parseInt(jumlahInput.value) || 1;
+            if (qty < 1) qty = 1;
+            if (qty > intval("{{ produk.Stok }}")) qty = intval("{{ produk.Stok }}");
+            
+            let hitungTotal = hargaSatuan * qty;
+            totalDisplay.innerText = "Rp " + hitungTotal.toLocaleString('id-ID');
+        });
+    </script>
+</body>
+</html>
